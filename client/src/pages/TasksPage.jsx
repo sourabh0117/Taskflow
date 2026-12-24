@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
 import { primaryButton, secondaryButton } from '../components/styles.js';
 import TaskList from '../components/TaskList.jsx';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useResource } from '../hooks/useResource.js';
 
 export default function TasksPage() {
+  useDocumentTitle('Tasks');
   const { data, error, reload } = useResource('/projects?sort=name');
 
   if (error) {

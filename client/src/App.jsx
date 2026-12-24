@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import AppLayout from './components/AppLayout.jsx';
 import { GuestRoute, ProtectedRoute } from './components/RouteGuards.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import ProjectFormPage from './pages/ProjectFormPage.jsx';
 import ProjectsPage from './pages/ProjectsPage.jsx';
@@ -20,6 +22,7 @@ export default function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
+          <Route path="/" element={<DashboardPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           {/* Keys give create and edit separate component state. */}
           <Route path="/projects/new" element={<ProjectFormPage key="new" />} />
@@ -30,7 +33,7 @@ export default function App() {
           <Route path="/tasks/:id/edit" element={<TaskFormPage key="edit" />} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/projects" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

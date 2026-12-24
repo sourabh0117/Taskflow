@@ -34,11 +34,14 @@ function SessionPending() {
 
 // These guards are for navigation only. The API enforces access itself.
 export function ProtectedRoute() {
-  const { status } = useAuth();
+  const { status, signedOut } = useAuth();
   const location = useLocation();
 
   if (status === 'authenticated') return <Outlet />;
-  if (status === 'guest') return <Navigate to="/login" replace state={{ from: location }} />;
+  if (status === 'guest') {
+    // Remember the page after an expired session, but not after "Sign out".
+    return <Navigate to="/login" replace state={signedOut ? null : { from: location }} />;
+  }
   return <SessionPending />;
 }
 

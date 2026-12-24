@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext.js';
 import { useDebounced } from '../hooks/useDebounced.js';
 import { useResource } from '../hooks/useResource.js';
+import { useNotify } from '../notify/NotifyContext.js';
 import {
   buildTaskQuery,
   DEFAULT_TASK_FILTERS,
@@ -32,10 +33,12 @@ function Select({ id, label, value, onChange, all, options }) {
  * Filterable task list. With `projectId` it shows one project's tasks;
  * with `projects` it shows all tasks and offers a project filter.
  */
-export default function TaskList({ projectId, projects, heading: Heading = 'h2', title }) {
+export default function TaskList({ projectId, projects, heading: Heading = 'h2', title, onChange }) {
   const { request } = useAuth();
-  const { pathname } = useLocation();
-  const [filters, setFilters] = useState(DEFAULT_TASK_FILTERS);
+  const { pathname, state } = useLocation();
+  const notify = useNotify();
+  // The dashboard can link here with filters preset.
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_TASK_FILTERS, ...state?.filters }));
   const [saving, setSaving] = useState({}); // id -> true while a status change is in flight
   const [statusError, setStatusError] = useState(null); // { id, message }
   const [deletion, setDeletion] = useState(null); // { task, busy, error }
@@ -62,6 +65,8 @@ export default function TaskList({ projectId, projects, heading: Heading = 'h2',
       const response = await request(`/tasks/${task.id}`, { method: 'PATCH', body: { status } });
       mutate((d) => ({ tasks: d.tasks.map((t) => (t.id === task.id ? response.task : t)) }));
       reload(); // it may no longer match the filters
+      onChange?.();
+      notify('Status updated');
     } catch (err) {
       setStatusError({ id: task.id, message: err.message });
     }
@@ -80,6 +85,8 @@ export default function TaskList({ projectId, projects, heading: Heading = 'h2',
     setDeletion(null);
     mutate((d) => ({ tasks: d.tasks.filter((t) => t.id !== task.id) }));
     reload();
+    onChange?.();
+    notify('Task deleted');
   };
 
   return (

@@ -2,6 +2,7 @@ import { Project } from '../models/project.model.js';
 import { Task } from '../models/task.model.js';
 import { HttpError } from '../utils/http-error.js';
 import { escapeRegex } from '../utils/regex.js';
+import { countTasksByProject } from '../utils/task-counts.js';
 
 // _id breaks ties so the order is stable.
 const SORTS = {
@@ -29,6 +30,15 @@ function findProjects(filter, sort) {
   return sort === 'name' ? query.collation({ locale: 'en', strength: 2 }) : query;
 }
 
+/** Adds `tasks: { total, done }` for progress display. */
+async function withTaskCounts(projects, owner) {
+  const counts = await countTasksByProject(owner, projects.map((p) => p._id));
+  return projects.map((p) => ({
+    ...p.toJSON(),
+    tasks: counts.get(p.id) ?? { total: 0, done: 0 },
+  }));
+}
+
 export async function listProjects(req, res) {
   const { search, status, sort } = res.locals.query;
 
@@ -37,7 +47,7 @@ export async function listProjects(req, res) {
   if (search) filter.name = { $regex: escapeRegex(search), $options: 'i' };
 
   const projects = await findProjects(filter, sort);
-  res.json({ success: true, projects });
+  res.json({ success: true, projects: await withTaskCounts(projects, req.user._id) });
 }
 
 export async function createProject(req, res) {
@@ -49,7 +59,8 @@ export async function createProject(req, res) {
 export async function getProject(req, res) {
   const project = await Project.findOne(ownedBy(req));
   if (!project) throw notFound();
-  res.json({ success: true, project });
+  const [withCounts] = await withTaskCounts([project], req.user._id);
+  res.json({ success: true, project: withCounts });
 }
 
 export async function updateProject(req, res) {

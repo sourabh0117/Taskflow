@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { formatDate, STATUSES } from '../projects/project.js';
 import Badge from './Badge.jsx';
+import ProgressBar from './ProgressBar.jsx';
 
 export default function ProjectCard({ project, onDelete }) {
   const status = STATUSES.find((s) => s.value === project.status);
@@ -18,7 +19,20 @@ export default function ProjectCard({ project, onDelete }) {
       {project.description && (
         <p className="mt-2 line-clamp-3 text-sm wrap-anywhere text-slate-600">{project.description}</p>
       )}
-      <p className="mt-auto pt-3 text-xs text-slate-500">
+      <div className="mt-auto pt-3">
+        {project.tasks.total ? (
+          <ProgressBar
+            label="Tasks done"
+            name={`Tasks done in ${project.name}`}
+            value={project.tasks.done}
+            max={project.tasks.total}
+            color="bg-emerald-600"
+          />
+        ) : (
+          <p className="text-xs text-slate-500">No tasks yet</p>
+        )}
+      </div>
+      <p className="pt-2 text-xs text-slate-500">
         {project.dueDate ? `Due ${formatDate(project.dueDate)}` : 'No due date'}
       </p>
       <div className="mt-3 flex gap-4 text-sm font-medium">

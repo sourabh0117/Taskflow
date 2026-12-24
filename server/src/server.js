@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { loadEnv } from './config/env.js';
@@ -23,6 +24,12 @@ async function start() {
       ttlSeconds: env.JWT_EXPIRES_IN_DAYS * 24 * 60 * 60,
       secureCookie: env.NODE_ENV === 'production',
     },
+    rateLimits: {}, // default limits
+    trustProxy: env.TRUST_PROXY,
+    clientDir:
+      env.NODE_ENV === 'production'
+        ? fileURLToPath(new URL('../../client/dist', import.meta.url))
+        : undefined,
   });
 
   // Express 5 passes listen errors (e.g. EADDRINUSE) to this callback.

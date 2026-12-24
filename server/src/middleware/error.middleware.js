@@ -1,7 +1,7 @@
 export function notFound(req, res) {
   res.status(404).json({
     success: false,
-    message: `Route not found: ${req.method} ${req.path}`,
+    message: `Route not found: ${req.method} ${req.baseUrl}${req.path}`,
   });
 }
 
@@ -13,9 +13,11 @@ export function errorHandler(err, req, res, next) {
 
   if (status >= 500) console.error(err);
 
-  let message = 'Internal server error';
+  // Only messages marked safe (HttpError, body parser) are sent. Others may hold paths or internals.
+  let message = status < 500 ? 'Request could not be processed' : 'Internal server error';
   if (err.type === 'entity.parse.failed') message = 'Malformed JSON in request body';
-  else if (status < 500) message = err.message;
+  else if (status === 404) message = err.expose && err.name === 'HttpError' ? err.message : 'Not found';
+  else if (status < 500 && err.expose) message = err.message;
 
   const body = { success: false, message };
   if (status < 500 && err.errors) body.errors = err.errors;

@@ -4,11 +4,15 @@ import { useAuth } from '../auth/AuthContext.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import { inputClass, primaryButton, secondaryButton } from '../components/styles.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { useNotify } from '../notify/NotifyContext.js';
 import { DEFAULT_FILTERS, SORTS, STATUSES } from '../projects/project.js';
 import { useProjects } from '../projects/useProjects.js';
 
 export default function ProjectsPage() {
+  useDocumentTitle('Projects');
   const { request } = useAuth();
+  const notify = useNotify();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const { loading, projects, error, filtered, reload } = useProjects(filters);
   const [deletion, setDeletion] = useState(null); // { project, busy, error }
@@ -26,6 +30,7 @@ export default function ProjectsPage() {
     }
     setDeletion(null);
     reload();
+    notify('Project deleted');
   };
 
   return (

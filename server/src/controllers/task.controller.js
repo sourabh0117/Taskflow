@@ -1,6 +1,7 @@
 import { Project } from '../models/project.model.js';
 import { Task, TASK_PRIORITIES } from '../models/task.model.js';
 import { HttpError } from '../utils/http-error.js';
+import { overdueConditions } from '../utils/dates.js';
 import { escapeRegex } from '../utils/regex.js';
 
 const ownedBy = (req) => ({ _id: req.params.id, owner: req.user._id });
@@ -32,11 +33,7 @@ export async function listTasks(req, res) {
   // $and, because both filters can constrain status.
   const conditions = [];
   if (status) conditions.push({ status });
-  if (overdue === 'true') {
-    const day = today ?? new Date().toISOString().slice(0, 10);
-    // Due before today and unfinished. $lt never matches a null dueDate.
-    conditions.push({ status: { $ne: 'done' } }, { dueDate: { $lt: new Date(day) } });
-  }
+  if (overdue === 'true') conditions.push(...overdueConditions(today));
   if (conditions.length) filter.$and = conditions;
 
   const tasks = await Task.find(filter)

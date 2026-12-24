@@ -19,7 +19,7 @@ address under **Network Access**.
 cd server && npm run dev    # API on http://localhost:5001
 cd client && npm run dev    # UI  on http://localhost:5173
 ```
-Health check: `curl -i http://localhost:5173/api/health`
+Health check: `curl -i http://localhost:5173/api/health` (a status page is at `/status`)
 
 ## Authentication API
 | Method | Path | Purpose |
@@ -81,6 +81,31 @@ and `sort` = `newest` (default), `dueDate` (undated last) or `priority` (high fi
 Deleting a project deletes its tasks first, then the project. This is not a transaction; if it
 fails part-way, delete the project again.
 
+## Dashboard API
+`GET /api/dashboard/stats?today=YYYY-MM-DD` (session required) returns, for the signed-in user only:
+projects (total, by status), tasks (total, by status, by priority, overdue, completion rate),
+`upcoming` (next 5 unfinished tasks due today or later) and `recent` (5 newest tasks).
+`today` is your local date and defaults to the UTC date. Project list and detail responses also
+include `tasks: { total, done }`.
+
+## Security
+- Login: 10 **failed** attempts per 15 minutes per IP. Registration: 20 attempts per hour. Over the
+  limit returns 429. Counters are in memory: they reset on restart and are not shared between instances.
+- Behind a reverse proxy, set `TRUST_PROXY` to the number of proxies (usually `1`), otherwise all
+  visitors share one limit. Never set it higher than the real number.
+- Helmet security headers including a content security policy, and a 20 KB JSON body limit.
+- Error responses never include stack traces or internal messages.
+- `NODE_ENV=production` makes the session cookie `Secure`. It must be set in production.
+
+## Run in production mode
+Express serves the built client and the API from one port:
+```bash
+(cd client && npm ci && npm run build)
+(cd server && npm ci && NODE_ENV=production npm start)   # http://localhost:5001
+```
+When testing this on your own machine, use Chrome: some browsers refuse `Secure` cookies over
+plain HTTP, even on localhost. Deployed sites need HTTPS.
+
 ## Test and build
 Server tests use an in-memory MongoDB; the first run downloads its binary.
 
@@ -91,6 +116,6 @@ Server tests use an in-memory MongoDB; the first run downloads its binary.
 
 ## Layout
 ```
-client/src/  api/  auth/  components/  hooks/  pages/  projects/  tasks/  App.jsx  main.jsx
+client/src/  api/  auth/  components/  hooks/  notify/  pages/  projects/  tasks/  App.jsx  main.jsx
 server/src/  config/  models/  validators/  routes/  controllers/  middleware/  utils/  app.js  server.js
 ```

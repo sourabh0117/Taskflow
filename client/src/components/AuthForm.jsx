@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import Card from './Card.jsx';
 
 /** Shared by the login and registration pages. The server does the validation. */
@@ -6,6 +7,7 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, footer 
   const [values, setValues] = useState(() => Object.fromEntries(fields.map((f) => [f.name, ''])));
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  useDocumentTitle(title);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -43,7 +45,7 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, footer 
                 onChange={(e) => setValues((v) => ({ ...v, [name]: e.target.value }))}
                 aria-invalid={Boolean(fieldError)}
                 aria-describedby={fieldError ? `${name}-error` : undefined}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none aria-invalid:border-red-500"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 aria-invalid:border-red-500"
               />
               {fieldError && (
                 <p id={`${name}-error`} className="mt-1 text-sm text-red-700">

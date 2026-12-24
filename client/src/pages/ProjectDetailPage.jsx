@@ -1,14 +1,17 @@
 import { Link, useParams } from 'react-router';
 import Badge from '../components/Badge.jsx';
 import LoadError from '../components/LoadError.jsx';
+import ProgressBar from '../components/ProgressBar.jsx';
 import { secondaryButton } from '../components/styles.js';
 import TaskList from '../components/TaskList.jsx';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useResource } from '../hooks/useResource.js';
 import { formatDate, STATUSES } from '../projects/project.js';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
   const { data, error, reload } = useResource(`/projects/${id}`);
+  useDocumentTitle(data?.project.name ?? 'Project');
 
   if (error) {
     return (
@@ -55,6 +58,16 @@ export default function ProjectDetailPage() {
             {project.dueDate ? `Due ${formatDate(project.dueDate)}` : 'No due date'}
           </span>
         </div>
+        {project.tasks.total > 0 && (
+          <div className="mt-3">
+            <ProgressBar
+              label="Tasks done"
+              value={project.tasks.done}
+              max={project.tasks.total}
+              color="bg-emerald-600"
+            />
+          </div>
+        )}
         {project.description && (
           <p className="mt-3 text-sm wrap-anywhere whitespace-pre-line text-slate-600">
             {project.description}
@@ -62,7 +75,7 @@ export default function ProjectDetailPage() {
         )}
       </div>
 
-      <TaskList key={id} projectId={id} title="Tasks" />
+      <TaskList key={id} projectId={id} title="Tasks" onChange={reload} />
     </div>
   );
 }

@@ -13,6 +13,7 @@ const envSchema = z.object({
     .min(32, 'must be at least 32 characters')
     .refine((value) => !/[<>]/.test(value), 'still contains <placeholder> values'),
   JWT_EXPIRES_IN_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 /** Pure validator, so it can be tested without touching process.env. */

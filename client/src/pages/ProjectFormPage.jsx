@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { useNotify } from '../notify/NotifyContext.js';
 import Field from '../components/Field.jsx';
 import LoadError from '../components/LoadError.jsx';
 import { inputClass, primaryButton, secondaryButton } from '../components/styles.js';
@@ -11,6 +13,8 @@ export default function ProjectFormPage() {
   const { id } = useParams();
   const { request } = useAuth();
   const navigate = useNavigate();
+  const notify = useNotify();
+  useDocumentTitle(id ? 'Edit project' : 'New project');
   const [form, setForm] = useState(id ? null : emptyForm); // null while loading
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -39,6 +43,7 @@ export default function ProjectFormPage() {
         method: id ? 'PATCH' : 'POST',
         body: toPayload(form),
       });
+      notify(id ? 'Project saved' : 'Project created');
       navigate('/projects');
     } catch (error) {
       setSaveError(error);

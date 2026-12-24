@@ -5,5 +5,6 @@ export class HttpError extends Error {
     this.name = 'HttpError';
     this.status = status;
     this.errors = errors;
+    this.expose = true; // the message is meant for the client
   }
 }

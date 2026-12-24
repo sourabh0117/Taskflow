@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { useNotify } from '../notify/NotifyContext.js';
 import Field from '../components/Field.jsx';
 import LoadError from '../components/LoadError.jsx';
 import { inputClass, primaryButton, secondaryButton } from '../components/styles.js';
@@ -15,6 +17,8 @@ export default function TaskFormPage() {
   const { state } = useLocation();
   const { request } = useAuth();
   const navigate = useNavigate();
+  const notify = useNotify();
+  useDocumentTitle(id ? 'Edit task' : 'New task');
   const projects = useResource('/projects?sort=name');
   const existing = useResource(id ? `/tasks/${id}` : null);
   const [edits, setEdits] = useState({}); // only what the user has changed
@@ -79,6 +83,7 @@ export default function TaskFormPage() {
         method: id ? 'PATCH' : 'POST',
         body: toPayload(form),
       });
+      notify(id ? 'Task saved' : 'Task created');
       navigate(backTo);
     } catch (error) {
       setSaveError(error);

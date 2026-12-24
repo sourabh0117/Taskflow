@@ -39,7 +39,7 @@ export default function AuthProvider({ children }) {
     register: (details) => authenticate('/auth/register', details),
     logout: async () => {
       await apiRequest('/auth/logout', { method: 'POST' });
-      setSession(GUEST);
+      setSession({ ...GUEST, signedOut: true });
     },
     retry: () => {
       setSession(LOADING);
