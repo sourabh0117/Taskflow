@@ -16,7 +16,8 @@ export async function requireAuth(req, res, next) {
     payload = verifyToken(token, req.app.locals.auth);
   } catch (error) {
     // Only token problems are 401; anything else is a real server error.
-    if (error instanceof jwt.JsonWebTokenError) throw unauthorized();
+    // jsonwebtoken lets the SyntaxError from a non-JSON payload through unwrapped.
+    if (error instanceof jwt.JsonWebTokenError || error instanceof SyntaxError) throw unauthorized();
     throw error;
   }
 

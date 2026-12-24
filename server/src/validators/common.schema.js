@@ -13,6 +13,11 @@ export const dueDate = z
   .union([z.iso.date(), z.literal(''), z.null()], { error: 'Use a valid date (YYYY-MM-DD)' })
   .transform((value) => (value ? new Date(`${value}T00:00:00.000Z`) : null));
 
-export const search = z.string({ error: 'Search must be a single value' }).trim().max(100);
+export const search = z
+  .string({ error: 'Search must be a single value' })
+  .trim()
+  .max(100)
+  // MongoDB rejects a regular expression containing a null byte.
+  .refine((value) => !value.includes('\0'), 'Search contains invalid characters');
 
 export const objectId = (message) => z.string({ error: message }).regex(/^[a-f\d]{24}$/i, message);

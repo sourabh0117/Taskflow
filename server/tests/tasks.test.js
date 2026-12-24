@@ -281,6 +281,10 @@ describe('validation', () => {
       await ada.agent.get(`/api/tasks?${query}`).expect(400);
     }
   });
+
+  it('rejects a null byte in search', async () => {
+    await ada.agent.get('/api/tasks?search=a%00b').expect(400);
+  });
 });
 
 describe('filters and search', () => {

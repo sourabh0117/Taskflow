@@ -222,6 +222,10 @@ describe('validation', () => {
       await ada.agent.get(`/api/projects?${query}`).expect(400);
     }
   });
+
+  it('rejects a null byte in search', async () => {
+    await ada.agent.get('/api/projects?search=a%00b').expect(400);
+  });
 });
 
 describe('search, filter and sort', () => {

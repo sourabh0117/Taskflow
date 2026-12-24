@@ -197,6 +197,13 @@ describe('GET /api/auth/me', () => {
     });
   }
 
+  it('returns 401, not 500, for a token whose payload is not JSON', async () => {
+    const header = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url');
+    const payload = Buffer.from('notjson').toString('base64url');
+
+    assert.equal((await me(tokenCookie(`${header}.${payload}.x`))).status, 401);
+  });
+
   it('returns 401 once the user is deleted', async () => {
     await User.deleteMany({});
 
