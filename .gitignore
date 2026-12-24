@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets: ignore every env file except the examples
+.env
+.env.*
+!.env.example
