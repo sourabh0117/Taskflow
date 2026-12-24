@@ -1,11 +1,6 @@
 import { Link } from 'react-router';
 import { formatDate, STATUSES } from '../projects/project.js';
-
-const BADGES = {
-  planned: 'bg-amber-50 text-amber-700',
-  active: 'bg-emerald-50 text-emerald-700',
-  completed: 'bg-slate-100 text-slate-600',
-};
+import Badge from './Badge.jsx';
 
 export default function ProjectCard({ project, onDelete }) {
   const status = STATUSES.find((s) => s.value === project.status);
@@ -13,12 +8,12 @@ export default function ProjectCard({ project, onDelete }) {
   return (
     <li className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="min-w-0 font-semibold wrap-anywhere text-slate-900">{project.name}</h2>
-        <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${BADGES[project.status]}`}
-        >
-          {status.label}
-        </span>
+        <h2 className="min-w-0 font-semibold wrap-anywhere text-slate-900">
+          <Link to={`/projects/${project.id}`} className="hover:underline">
+            {project.name}
+          </Link>
+        </h2>
+        <Badge tone={project.status}>{status.label}</Badge>
       </div>
       {project.description && (
         <p className="mt-2 line-clamp-3 text-sm wrap-anywhere text-slate-600">{project.description}</p>

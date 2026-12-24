@@ -1,24 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext.js';
+import Field from '../components/Field.jsx';
+import LoadError from '../components/LoadError.jsx';
 import { inputClass, primaryButton, secondaryButton } from '../components/styles.js';
 import { emptyForm, STATUSES, toForm, toPayload } from '../projects/project.js';
-
-function Field({ id, label, error, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /** Create (/projects/new) and edit (/projects/:id/edit). */
 export default function ProjectFormPage() {
@@ -71,29 +57,17 @@ export default function ProjectFormPage() {
   });
 
   if (loadError) {
-    // 400 (malformed ID) and 404 will not improve on retry.
-    const missing = loadError.status === 404 || loadError.status === 400;
     return (
-      <div role="alert" className="rounded-xl bg-red-50 p-6 text-center">
-        <p className="text-sm text-red-700">{missing ? 'Project not found' : loadError.message}</p>
-        <div className="mt-3 flex justify-center gap-3">
-          {!missing && (
-            <button
-              type="button"
-              onClick={() => {
-                setLoadError(null);
-                setAttempt((n) => n + 1);
-              }}
-              className={secondaryButton}
-            >
-              Retry
-            </button>
-          )}
-          <Link to="/projects" className={secondaryButton}>
-            Back to projects
-          </Link>
-        </div>
-      </div>
+      <LoadError
+        error={loadError}
+        notFound="Project not found"
+        onRetry={() => {
+          setLoadError(null);
+          setAttempt((n) => n + 1);
+        }}
+        backTo="/projects"
+        backLabel="Back to projects"
+      />
     );
   }
 

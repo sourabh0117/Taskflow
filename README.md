@@ -53,6 +53,34 @@ All routes require a session. Each user sees only their own projects; another us
 `sort` is `newest` (default), `oldest`, `name` or `dueDate` (undated last). `search` is a plain-text,
 case-insensitive match on the name. There is no pagination yet.
 
+## Tasks API
+All routes require a session, and every query is limited to the signed-in user.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/tasks` | List with filters (below) |
+| POST | `/api/tasks` | Create in one of your projects |
+| GET | `/api/tasks/:id` | Read one |
+| PATCH | `/api/tasks/:id` | Update only the fields sent |
+| DELETE | `/api/tasks/:id` | Delete |
+
+| Field | Rules |
+|---|---|
+| `project` | Required ID of your own project, otherwise 404 |
+| `title` | Required, up to 150 characters |
+| `description` | Up to 1000 characters; `""` clears it |
+| `status` | `todo` (default), `in-progress`, `done` |
+| `priority` | `low`, `medium` (default), `high` |
+| `dueDate` | `YYYY-MM-DD`; `""` or `null` clears it |
+| `completedAt` | Set by the server while `status` is `done`; ignored if sent |
+
+List query: `project`, `status`, `priority`, `search` (plain text, on title), `overdue=true`
+(unfinished and due before `today`), `today=YYYY-MM-DD` (your local date; defaults to the UTC date),
+and `sort` = `newest` (default), `dueDate` (undated last) or `priority` (high first).
+
+Deleting a project deletes its tasks first, then the project. This is not a transaction; if it
+fails part-way, delete the project again.
+
 ## Test and build
 Server tests use an in-memory MongoDB; the first run downloads its binary.
 
@@ -63,6 +91,6 @@ Server tests use an in-memory MongoDB; the first run downloads its binary.
 
 ## Layout
 ```
-client/src/  api/  auth/  components/  pages/  projects/  App.jsx  main.jsx
+client/src/  api/  auth/  components/  hooks/  pages/  projects/  tasks/  App.jsx  main.jsx
 server/src/  config/  models/  validators/  routes/  controllers/  middleware/  utils/  app.js  server.js
 ```

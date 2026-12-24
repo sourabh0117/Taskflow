@@ -123,7 +123,7 @@ export default function ProjectsPage() {
       {deletion && (
         <ConfirmDialog
           title="Delete project?"
-          message={`“${deletion.project.name}” will be permanently deleted.`}
+          message={`“${deletion.project.name}” and all its tasks will be permanently deleted.`}
           error={deletion.error}
           busy={deletion.busy}
           onConfirm={confirmDelete}

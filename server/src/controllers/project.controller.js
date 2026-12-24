@@ -1,4 +1,5 @@
 import { Project } from '../models/project.model.js';
+import { Task } from '../models/task.model.js';
 import { HttpError } from '../utils/http-error.js';
 import { escapeRegex } from '../utils/regex.js';
 
@@ -62,8 +63,12 @@ export async function updateProject(req, res) {
 }
 
 export async function deleteProject(req, res) {
-  // M3: the project's tasks must be deleted here too.
-  const project = await Project.findOneAndDelete(ownedBy(req));
+  const project = await Project.findOne(ownedBy(req));
   if (!project) throw notFound();
+
+  // Tasks go first: if this fails part-way, the project remains and delete can be retried.
+  // (Not a transaction.)
+  await Task.deleteMany({ owner: req.user._id, project: project._id });
+  await project.deleteOne();
   res.json({ success: true });
 }
