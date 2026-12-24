@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router';
+import AppLayout from './components/AppLayout.jsx';
 import { GuestRoute, ProtectedRoute } from './components/RouteGuards.jsx';
-import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ProjectFormPage from './pages/ProjectFormPage.jsx';
+import ProjectsPage from './pages/ProjectsPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import StatusPage from './pages/StatusPage.jsx';
 
@@ -14,9 +16,14 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<HomePage />} />
+        <Route element={<AppLayout />}>
+          <Route path="/projects" element={<ProjectsPage />} />
+          {/* Keys give create and edit separate component state. */}
+          <Route path="/projects/new" element={<ProjectFormPage key="new" />} />
+          <Route path="/projects/:id/edit" element={<ProjectFormPage key="edit" />} />
+        </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/projects" replace />} />
     </Routes>
   );
 }

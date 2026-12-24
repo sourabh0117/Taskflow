@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { loadEnv } from './config/env.js';
+import { Project } from './models/project.model.js';
 import { User } from './models/user.model.js';
 
 // Strip credentials in case a driver message ever echoes the URI.
@@ -11,8 +12,8 @@ async function start() {
 
   await connectDB(env.MONGODB_URI);
   console.log('MongoDB connected');
-  // Make sure the unique email index exists before accepting registrations.
-  await User.init();
+  // Make sure indexes (notably the unique email) exist before accepting requests.
+  await Promise.all([User.init(), Project.init()]);
 
   const app = createApp({
     logging: env.NODE_ENV === 'development',

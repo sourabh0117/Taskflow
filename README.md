@@ -32,6 +32,27 @@ Health check: `curl -i http://localhost:5173/api/health`
 The session is a JWT in an `httpOnly` cookie. Logout removes the cookie; the token itself stays
 valid until it expires, as there is no server-side revocation.
 
+## Projects API
+All routes require a session. Each user sees only their own projects; another user's project returns 404.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/projects` | List. Query: `search`, `status`, `sort` |
+| POST | `/api/projects` | Create |
+| GET | `/api/projects/:id` | Read one |
+| PATCH | `/api/projects/:id` | Update only the fields sent |
+| DELETE | `/api/projects/:id` | Delete permanently |
+
+| Field | Rules |
+|---|---|
+| `name` | Required, up to 100 characters |
+| `description` | Up to 1000 characters; `""` clears it |
+| `status` | `planned`, `active` (default) or `completed` |
+| `dueDate` | `YYYY-MM-DD`; `""` or `null` clears it |
+
+`sort` is `newest` (default), `oldest`, `name` or `dueDate` (undated last). `search` is a plain-text,
+case-insensitive match on the name. There is no pagination yet.
+
 ## Test and build
 Server tests use an in-memory MongoDB; the first run downloads its binary.
 
@@ -42,6 +63,6 @@ Server tests use an in-memory MongoDB; the first run downloads its binary.
 
 ## Layout
 ```
-client/src/  api/  auth/  components/  pages/  App.jsx  main.jsx
+client/src/  api/  auth/  components/  pages/  projects/  App.jsx  main.jsx
 server/src/  config/  models/  validators/  routes/  controllers/  middleware/  utils/  app.js  server.js
 ```
