@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/projects', label: 'Projects' },
   { to: '/tasks', label: 'Tasks' },
+  { to: '/board', label: 'Board' },
 ];
 
 const navClass = ({ isActive }) =>

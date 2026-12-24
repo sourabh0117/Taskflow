@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import AppLayout from './components/AppLayout.jsx';
 import { GuestRoute, ProtectedRoute } from './components/RouteGuards.jsx';
+import BoardPage from './pages/BoardPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/tasks/new" element={<TaskFormPage key="new" />} />
           <Route path="/tasks/:id/edit" element={<TaskFormPage key="edit" />} />
+          <Route path="/board" element={<BoardPage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

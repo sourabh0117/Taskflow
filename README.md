@@ -3,6 +3,12 @@
 A project and task management web application built with the MERN stack. Each user signs in, organises
 work into projects, adds tasks with priorities and due dates, and follows progress on a dashboard.
 
+## Problem it solves
+
+Students and small-project owners track work across chats and notes, and miss deadlines. TaskFlow puts
+projects, tasks and due dates in one place, and the dashboard shows what is overdue and what is due
+next.
+
 ## Features
 
 - **Accounts:** register, sign in and sign out, with the session kept in an `httpOnly` cookie.
@@ -10,6 +16,9 @@ work into projects, adds tasks with priorities and due dates, and follows progre
   cards show task counts and a progress bar.
 - **Tasks:** create, edit and delete; `todo` / `in-progress` / `done`, three priorities and optional
   due dates. Filter by project, status, priority or overdue, search by title and sort.
+- **Board:** tasks in three columns (To do, In progress, Done) with counts. Drag a card or use its
+  status dropdown to move it, and filter by project. If saving fails, the card moves back and shows
+  an error.
 - **Dashboard:** project and task totals, breakdowns by status and priority, overdue count,
   completion rate, the next 5 upcoming deadlines and the 5 newest tasks.
 - **Privacy:** every user sees only their own projects and tasks.
@@ -29,6 +38,10 @@ work into projects, adds tasks with priorities and due dates, and follows progre
 ### Tasks
 
 ![Tasks](docs/screenshots/tasks.png)
+
+### Board
+
+![Kanban board](docs/screenshots/board.png)
 
 ## Tech stack
 
@@ -56,9 +69,9 @@ The code is JavaScript with ES modules (no TypeScript).
 │   │   ├── components/    shared UI and route guards
 │   │   ├── hooks/
 │   │   ├── notify/        success messages
-│   │   ├── pages/         one component per screen
+│   │   ├── pages/         one component per screen, including the board
 │   │   ├── projects/      project helpers
-│   │   ├── tasks/         task helpers
+│   │   ├── tasks/         task and board helpers
 │   │   ├── App.jsx        routes
 │   │   ├── main.jsx
 │   │   └── index.css
@@ -294,9 +307,9 @@ Full request and response details are in [docs/API.md](docs/API.md).
 | Suite | Tests | What it covers |
 | --- | --- | --- |
 | Server (`server/tests`) | 134 | Authentication, project and task CRUD, validation, isolation between users, search, filters and sorting, cascade delete, dashboard figures, rate limiting, security hardening, environment checks and production client serving |
-| Client (`client/tests`) | 27 | The request wrapper, session loading and expiry, redirects, and project and task form and query helpers |
+| Client (`client/tests`) | 36 | The request wrapper, session loading and expiry, redirects, project and task form and query helpers, and board grouping and move logic |
 
-All 161 tests passed, and the client build succeeded, when this README was written.
+All 170 tests passed, and the client build succeeded, when this README was written.
 
 ## Known limitations
 
@@ -307,6 +320,7 @@ All 161 tests passed, and the client build succeeded, when this README was writt
 - Registration reports that an email is already registered, so it reveals that the account exists.
 - There is no password reset, email verification or account editing.
 - Projects cannot be shared between users.
+- Drag and drop on the board doesn't work on most touch screens. Use the status dropdown there.
 - If the session expires while a form is being saved, the unsaved changes are lost.
 - The repository has no automated browser or React component tests.
 
@@ -326,49 +340,73 @@ All 161 tests passed, and the client build succeeded, when this README was writt
 | --- | --- |
 | Claude Code | Main implementation |
 | ChatGPT and Claude | Guidance and prompt planning |
-| CodeZero | The four activities below |
+| Code0 | The five activities below |
 
 ### 1. Architecture and implementation plan
 
 - **Task:** produce an architecture and implementation plan. Planning only.
-- **Why:** to settle the design and order of work before building, within a 72-hour assessment.
-- **Files affected:** none in the project.
-- **Result:** a plan covering the architecture, folder structure, database schemas, REST API,
-  authentication, frontend, validation, error handling, security, testing and an implementation
+- **How it helped:** set out the design in one document: architecture, folder structure, database
+  schemas, REST API, authentication, frontend, validation, error handling, security, testing and a
   roadmap.
+- **What I independently verified:** I read the plan and approved it.
+- **Files affected:** none in the project.
+- **Outcome:** an approved architecture and implementation plan.
 
-![CodeZero planning](docs/screenshots/codezero-plan.png)
+![Code0 planning](docs/screenshots/codezero-plan.png)
 
 ### 2. Security review
 
-- **Task:** read-only security review of `server/src`.
-- **Why:** to check authentication, ownership checks, validation, rate limiting and error handling.
+- **Task:** read-only security review of `server/src`, covering authentication, ownership checks,
+  validation, rate limiting and error handling.
+- **How it helped:** it found two inputs that made the API answer `500`, among other findings.
+- **What I independently verified:** I reproduced by hand the new behaviour for the two findings that
+  were fixed.
 - **Files affected:** none (read-only).
-- **Result:** no critical or high severity issues, and 10 findings. Two of them were fixed in the next
-  activity.
+- **Outcome:** no critical or high severity issues, and 10 findings. Two of them were fixed in the
+  next activity.
 
-![CodeZero security review](docs/screenshots/codezero-review.png)
+![Code0 security review](docs/screenshots/codezero-review.png)
 
 *Screenshot taken while the review was running.*
 
 ### 3. Test-first fix of two findings
 
 - **Task:** fix two of the review findings, writing the tests first.
-- **Why:** both made the API answer `500` to bad input.
+- **How it helped:** three new tests showed both bugs (`500`) before the code was changed, and now
+  guard against them returning.
+- **What I independently verified:** `curl` with a malformed cookie returned `401`, and a search
+  containing a null byte, tried in the browser, returned "Validation failed".
 - **Files affected (5):**
   - `server/src/middleware/auth.middleware.js`
   - `server/src/validators/common.schema.js`
   - `server/tests/auth.test.js`
   - `server/tests/projects.test.js`
   - `server/tests/tasks.test.js`
-- **Result:** three new tests failed with `500` before the fix. Afterwards a malformed cookie returns
-  `401`, a null byte in a search returns `400`, and all 134 server tests passed.
+- **Outcome:** a malformed cookie returns `401`, a null byte in a search returns `400`, and all 134
+  server tests passed.
 
-![CodeZero test-first fix](docs/screenshots/codezero-fix.png)
+![Code0 test-first fix](docs/screenshots/codezero-fix.png)
 
 ### 4. API documentation
 
 - **Task:** write an API reference.
-- **Why:** to document each endpoint for readers and reviewers.
+- **How it helped:** documented every endpoint, with its rules and errors, in one place.
+- **What I independently verified:** a request to `/api/projects` without signing in returned `401`,
+  as documented.
 - **Files affected:** `docs/API.md`.
-- **Result:** a reference covering all 16 endpoints.
+- **Outcome:** a reference covering all 16 endpoints.
+
+### 5. Kanban board
+
+- **Task:** add a Kanban board for tasks, changing only the client. I approved a plan before Code0
+  built it on its own branch, `code0/taskflow-kanban-board`.
+- **How it helped:** added a view of tasks by status, using the existing API, with no server changes
+  or new packages.
+- **What I independently verified:** I dragged cards in the browser. With the server stopped, a moved
+  card went back and showed an error.
+- **Files affected (8, all under `client/`):**
+  - New: `src/pages/BoardPage.jsx`, `src/tasks/board.js`, `src/components/Select.jsx`,
+    `tests/board.test.js`
+  - Changed: `src/App.jsx`, `src/components/AppLayout.jsx`, `src/components/TaskCard.jsx`,
+    `src/components/TaskList.jsx`
+- **Outcome:** the board at `/board`, with 9 new client tests.

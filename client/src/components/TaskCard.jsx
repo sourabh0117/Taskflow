@@ -4,12 +4,25 @@ import { isOverdue, PRIORITIES, TASK_STATUSES } from '../tasks/task.js';
 import Badge from './Badge.jsx';
 import { inputClass } from './styles.js';
 
-export default function TaskCard({ task, today, showProject, busy, error, onStatus, onDelete }) {
+/** `drag` holds draggable props for the board. Without `onDelete` there is no Delete button. */
+export default function TaskCard({
+  task,
+  today,
+  showProject,
+  busy,
+  error,
+  drag,
+  onStatus,
+  onDelete,
+}) {
   const { pathname } = useLocation();
   const priority = PRIORITIES.find((p) => p.value === task.priority);
 
   return (
-    <li className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <li
+      {...drag}
+      className={`flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${drag?.draggable ? 'cursor-grab' : ''}`}
+    >
       <h3
         className={`font-semibold wrap-anywhere ${task.status === 'done' ? 'text-slate-500 line-through' : 'text-slate-900'}`}
       >
@@ -34,6 +47,7 @@ export default function TaskCard({ task, today, showProject, busy, error, onStat
         {task.dueDate ? `Due ${formatDate(task.dueDate)}` : 'No due date'}
       </p>
       <select
+        id={`status-${task.id}`}
         aria-label={`Status of ${task.title}`}
         value={task.status}
         disabled={busy}
@@ -60,14 +74,16 @@ export default function TaskCard({ task, today, showProject, busy, error, onStat
         >
           Edit
         </Link>
-        <button
-          type="button"
-          onClick={() => onDelete(task)}
-          aria-label={`Delete ${task.title}`}
-          className="text-red-700 underline"
-        >
-          Delete
-        </button>
+        {onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(task)}
+            aria-label={`Delete ${task.title}`}
+            className="text-red-700 underline"
+          >
+            Delete
+          </button>
+        )}
       </div>
     </li>
   );

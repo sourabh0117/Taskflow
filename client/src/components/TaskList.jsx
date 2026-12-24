@@ -13,21 +13,9 @@ import {
   TASK_STATUSES,
 } from '../tasks/task.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import Select from './Select.jsx';
 import { inputClass, primaryButton, secondaryButton } from './styles.js';
 import TaskCard from './TaskCard.jsx';
-
-function Select({ id, label, value, onChange, all, options }) {
-  return (
-    <select id={id} aria-label={label} value={value} onChange={onChange} className={inputClass}>
-      {all && <option value="">{all}</option>}
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 /**
  * Filterable task list. With `projectId` it shows one project's tasks;
